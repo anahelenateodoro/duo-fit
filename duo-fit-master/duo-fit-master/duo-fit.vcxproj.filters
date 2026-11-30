@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Arquivos de Origem">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>c;cpp</Extensions>
+    </Filter>
+    <Filter Include="Arquivos de Cabeçalho">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hpp</Extensions>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="main.c"><Filter>Arquivos de Origem</Filter></ClCompile>
+    <ClCompile Include="menu.c"><Filter>Arquivos de Origem</Filter></ClCompile>
+    <ClCompile Include="comum.c"><Filter>Arquivos de Origem</Filter></ClCompile>
+    <ClCompile Include="pergunta.c"><Filter>Arquivos de Origem</Filter></ClCompile>
+    <ClCompile Include="handebol.c"><Filter>Arquivos de Origem</Filter></ClCompile>
+    <ClCompile Include="atletismo.c"><Filter>Arquivos de Origem</Filter></ClCompile>
+    <ClCompile Include="basquete.c"><Filter>Arquivos de Origem</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="duofit.h"><Filter>Arquivos de Cabeçalho</Filter></ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+    <None Include="README.md" />
+    <None Include=".gitignore" />
+    <None Include="run.sh" />
+  </ItemGroup>
+</Project>
