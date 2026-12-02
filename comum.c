@@ -57,6 +57,11 @@ bool carregar_recursos(void) {
     fonteGizTitulo = abrir_fonte_giz(60, true);
     fonteGizPequena = abrir_fonte_giz(20, false);
 
+    // As imagens ficam na placa de video. Por padrao o Allegro guarda tambem
+    // uma copia de cada imagem na memoria RAM (para o caso da placa "perder" a imagem).
+    // Esse flag desliga a copia extra, assim cada imagem ocupa so metade da memoria.
+    al_set_new_bitmap_flags(ALLEGRO_VIDEO_BITMAP | ALLEGRO_NO_PRESERVE_TEXTURE);
+
     imagemAna = al_load_bitmap("assets/ana_sprites.png");
     imagemRico = al_load_bitmap("assets/rico_sprites.png");
     bola = al_load_bitmap("assets/bola.png");
@@ -66,15 +71,17 @@ bool carregar_recursos(void) {
 
     // Recorta cada pose da folha de imagens.
     // al_create_sub_bitmap nao copia a imagem, so aponta para um pedaco dela.
-    // Ana: cada pose tem 256 x 384 (3 na linha de cima, 2 na de baixo)
-    anaParada = al_create_sub_bitmap(imagemAna, 0, 0, 256, 384);
-    anaAndando = al_create_sub_bitmap(imagemAna, 256, 0, 256, 384);
-    anaCorrendo = al_create_sub_bitmap(imagemAna, 0, 384, 256, 384);
-    anaPulando = al_create_sub_bitmap(imagemAna, 256, 384, 256, 384);
-    // Rico: as 3 poses de 256 x 384 ficam na linha de cima
-    ricoParado = al_create_sub_bitmap(imagemRico, 0, 0, 256, 384);
-    ricoAndando = al_create_sub_bitmap(imagemRico, 256, 0, 256, 384);
-    ricoPulando = al_create_sub_bitmap(imagemRico, 512, 0, 256, 384);
+    // As imagens foram diminuidas para o maior tamanho que aparece na tela (200 x 300),
+    // porque uma imagem maior que isso so gasta memoria sem ficar mais bonita.
+    // Ana: cada pose tem 200 x 300 (2 na linha de cima, 2 na de baixo)
+    anaParada = al_create_sub_bitmap(imagemAna, 0, 0, 200, 300);
+    anaAndando = al_create_sub_bitmap(imagemAna, 200, 0, 200, 300);
+    anaCorrendo = al_create_sub_bitmap(imagemAna, 0, 300, 200, 300);
+    anaPulando = al_create_sub_bitmap(imagemAna, 200, 300, 200, 300);
+    // Rico: as 3 poses de 200 x 300 ficam na mesma linha
+    ricoParado = al_create_sub_bitmap(imagemRico, 0, 0, 200, 300);
+    ricoAndando = al_create_sub_bitmap(imagemRico, 200, 0, 200, 300);
+    ricoPulando = al_create_sub_bitmap(imagemRico, 400, 0, 200, 300);
 
     // fotos do menu: se tiver foto_ana.png e foto_rico.png usa elas,
     // se nao tiver usa a pose parada de cada personagem

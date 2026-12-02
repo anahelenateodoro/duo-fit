@@ -25,6 +25,10 @@ int main(int argc, char** argv) {
     // o jogo e 2D, entao pedi para a janela nao guardar memoria de profundidade (usada em 3D)
     al_set_new_display_option(ALLEGRO_DEPTH_SIZE, 0, ALLEGRO_SUGGEST);
 
+    // No Windows o Allegro desenha com Direct3D, que carrega muita coisa da placa de video
+    // na memoria. Pedindo OpenGL o jogo fica igual na tela, mas costuma gastar menos memoria.
+    al_set_new_display_flags(ALLEGRO_OPENGL);
+
     // uma janela so para o jogo todo (o menu e as fases desenham nela)
     ALLEGRO_DISPLAY* janela = al_create_display(LARGURA, ALTURA);
     if (janela == NULL) {
