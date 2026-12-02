@@ -1,30 +1,25 @@
-// DuoFit - pergunta do final de cada fase e tela de pontos
-// Devolve PROXIMA_FASE (ENTER), VOLTAR_MENU (ESC) ou FECHAR_JOGO (X da janela).
-
 #include "duofit.h"
 
 int fazer_pergunta(char* esporte, char* pergunta, char* opcoes[3], int correta,
     char* explicacao, int pontosFase, bool ultimaFase) {
 
-    ALLEGRO_EVENT_QUEUE* fila = criar_fila(NULL);   // sem timer: so espera tecla
+    ALLEGRO_EVENT_QUEUE* fila = criar_fila(NULL);
 
     char letras[3] = { 'A', 'B', 'C' };
-    int tela = 0;             // 0 = pergunta, 1 = mostra a resposta, 2 = pontos
-    int resposta = -1;        // -1 = nao respondeu, 0 = A, 1 = B, 2 = C
-    int pontosPergunta = 0;   // 10 se acertar
-    int retorno = -1;         // -1 = continua nessa tela
+    int tela = 0;
+    int resposta = -1;
+    int pontosPergunta = 0;
+    int retorno = -1;
     char texto[200];
     bool novoRecorde = false;
-    int marcada = -1;         // alternativa que esta embaixo do mouse
+    int marcada = -1;
 
-    // qual fase e essa: 0 handebol, 1 atletismo, 2 basquete
     int numero = 0;
     if (strcmp(esporte, "ATLETISMO") == 0) numero = 1;
     if (strcmp(esporte, "BASQUETE") == 0) numero = 2;
 
     while (retorno == -1) {
 
-        // ---------- desenhar (tudo na lousa) ----------
         al_clear_to_color(al_map_rgb(150, 100, 60));
         desenhar_lousa(28, 28, 1172, 690);
 
@@ -34,20 +29,18 @@ int fazer_pergunta(char* esporte, char* pergunta, char* opcoes[3], int correta,
             al_draw_line(240, 178, 960, 174, GIZ_BRANCO, 2);
             escrever(fonteGiz, GIZ_BRANCO, 200, pergunta);
 
-            // as 3 alternativas, com a letra dentro de um circulo
             for (int i = 0; i < 3; i++) {
                 float y = 270 + i * 70;
                 ALLEGRO_COLOR cor = GIZ_BRANCO;
-                if (tela == 0 && i == marcada) cor = GIZ_AMARELO;          // mouse em cima
-                if (tela == 1 && i == correta) cor = GIZ_VERDE;            // certa fica verde
-                else if (tela == 1 && i == resposta) cor = GIZ_VERMELHO;   // errada fica vermelha
+                if (tela == 0 && i == marcada) cor = GIZ_AMARELO;
+                if (tela == 1 && i == correta) cor = GIZ_VERDE;
+                else if (tela == 1 && i == resposta) cor = GIZ_VERMELHO;
 
                 al_draw_circle(420, y + 20, 22, cor, 3);
                 sprintf(texto, "%c", letras[i]);
                 al_draw_text(fonteGiz, cor, 420, y, ALLEGRO_ALIGN_CENTER, texto);
                 al_draw_text(fonteGiz, cor, 465, y, ALLEGRO_ALIGN_LEFT, opcoes[i]);
 
-                // na resposta: visto na certa e risco na errada
                 if (tela == 1 && i == correta) {
                     al_draw_line(345, y + 20, 360, y + 36, GIZ_VERDE, 5);
                     al_draw_line(360, y + 36, 388, y, GIZ_VERDE, 5);
@@ -67,13 +60,11 @@ int fazer_pergunta(char* esporte, char* pergunta, char* opcoes[3], int correta,
             }
         }
         else {
-            // na ultima fase, ganha o DuoFit so quem fez pelo menos 80% dos pontos
             bool ganhou = (pontosTotal >= PONTOS_PARA_GANHAR);
 
             escrever(fonteGizTitulo, GIZ_AMARELO, 40, "PONTOS FINAIS");
             escrever(fonteGiz, GIZ_BRANCO, 125, esporte);
 
-            // tabela: nome na esquerda, valor na direita e uma linha embaixo
             char* nomes[3] = { "Pontos da fase", "Pergunta", "Total da fase" };
             int valores[3] = { pontosFase, pontosPergunta, pontosFase + pontosPergunta };
             for (int i = 0; i < 3; i++) {
@@ -85,13 +76,11 @@ int fazer_pergunta(char* esporte, char* pergunta, char* opcoes[3], int correta,
                 al_draw_line(325, y + 45, 875, y + 45, al_map_rgba(120, 125, 120, 128), 2);
             }
 
-            // total do jogo circulado
             escrever(fonteGiz, GIZ_BRANCO, 360, "Total do DuoFit");
             sprintf(texto, "%d", pontosTotal);
             escrever(fonteGizTitulo, GIZ_AMARELO, 395, texto);
             al_draw_ellipse(600, 443, 130, 42, GIZ_BRANCO, 3);
 
-            // recorde do lado do total
             sprintf(texto, "Recorde: %d", recorde);
             al_draw_text(fonteGiz, GIZ_BRANCO, 900, 420, ALLEGRO_ALIGN_LEFT, texto);
             if (novoRecorde) al_draw_text(fonteGiz, GIZ_VERDE, 900, 460, ALLEGRO_ALIGN_LEFT, "NOVO!");
@@ -109,11 +98,9 @@ int fazer_pergunta(char* esporte, char* pergunta, char* opcoes[3], int correta,
 
         al_flip_display();
 
-        // ---------- esperar o jogador ----------
         ALLEGRO_EVENT evento;
         esperar_evento(fila, &evento);
 
-        // qual alternativa esta embaixo do mouse (area da letra e do texto)
         if (evento.type == ALLEGRO_EVENT_MOUSE_AXES || clicou(evento)) {
             marcada = -1;
             for (int i = 0; i < 3; i++) {
@@ -122,7 +109,6 @@ int fazer_pergunta(char* esporte, char* pergunta, char* opcoes[3], int correta,
                     evento.mouse.y >= y - 10 && evento.mouse.y <= y + 50) marcada = i;
             }
         }
-        // clique em uma alternativa responde; nas outras telas o clique vale como ENTER
         if (tela == 0 && clicou(evento)) {
             if (marcada != -1) resposta = marcada;
         }
@@ -145,10 +131,8 @@ int fazer_pergunta(char* esporte, char* pergunta, char* opcoes[3], int correta,
             }
         }
 
-        // respondeu agora (pelo teclado ou pelo mouse): soma os pontos
         if (tela == 0 && resposta != -1) {
             if (resposta == correta) pontosPergunta = 10;
-            // jogar a mesma fase de novo troca os pontos dela, em vez de somar outra vez
             pontosPorFase[numero] = pontosFase + pontosPergunta;
             pontosTotal = pontosPorFase[0] + pontosPorFase[1] + pontosPorFase[2];
             novoRecorde = atualizar_recorde(pontosTotal);
