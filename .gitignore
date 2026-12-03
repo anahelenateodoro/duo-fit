@@ -5,4 +5,9 @@ programa
 /basquete
 
 recorde.txt
-*.vcxproj.user
+
+# Visual Studio
+.vs/
+x64/
+packages/
+*.user

@@ -1,3 +1,6 @@
+// DuoFit - pergunta do final de cada fase e tela de pontos
+// Devolve PROXIMA_FASE (ENTER), VOLTAR_MENU (ESC) ou FECHAR_JOGO (X da janela).
+
 #include "duofit.h"
 
 int fazer_pergunta(char* esporte, char* pergunta, char* opcoes[3], int correta,
@@ -6,14 +9,15 @@ int fazer_pergunta(char* esporte, char* pergunta, char* opcoes[3], int correta,
     ALLEGRO_EVENT_QUEUE* fila = criar_fila(NULL);
 
     char letras[3] = { 'A', 'B', 'C' };
-    int tela = 0;
-    int resposta = -1;
+    int tela = 0;             // 0 = pergunta, 1 = mostra a resposta, 2 = pontos
+    int resposta = -1;        // -1 = nao respondeu, 0 = A, 1 = B, 2 = C
     int pontosPergunta = 0;
-    int retorno = -1;
+    int retorno = -1;         // -1 = continua nessa tela
     char texto[200];
     bool novoRecorde = false;
     int marcada = -1;
 
+    // qual fase e essa: 0 handebol, 1 atletismo, 2 basquete
     int numero = 0;
     if (strcmp(esporte, "ATLETISMO") == 0) numero = 1;
     if (strcmp(esporte, "BASQUETE") == 0) numero = 2;
@@ -109,6 +113,7 @@ int fazer_pergunta(char* esporte, char* pergunta, char* opcoes[3], int correta,
                     evento.mouse.y >= y - 10 && evento.mouse.y <= y + 50) marcada = i;
             }
         }
+        // clique em uma alternativa responde; nas outras telas o clique vale como ENTER
         if (tela == 0 && clicou(evento)) {
             if (marcada != -1) resposta = marcada;
         }
@@ -133,6 +138,7 @@ int fazer_pergunta(char* esporte, char* pergunta, char* opcoes[3], int correta,
 
         if (tela == 0 && resposta != -1) {
             if (resposta == correta) pontosPergunta = 10;
+            // jogar a mesma fase de novo troca os pontos dela, em vez de somar outra vez
             pontosPorFase[numero] = pontosFase + pontosPergunta;
             pontosTotal = pontosPorFase[0] + pontosPorFase[1] + pontosPorFase[2];
             novoRecorde = atualizar_recorde(pontosTotal);

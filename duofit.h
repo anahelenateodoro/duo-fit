@@ -1,7 +1,9 @@
+// DuoFit - arquivo com tudo que as fases usam em comum
+
 #ifndef DUOFIT_H
 #define DUOFIT_H
 
-#define _CRT_SECURE_NO_WARNINGS
+#define _CRT_SECURE_NO_WARNINGS   // Visual Studio: libera o uso do sprintf
 
 #include <allegro5/allegro.h>
 #include <allegro5/allegro_primitives.h>
@@ -17,20 +19,24 @@
 #define LARGURA 1200
 #define ALTURA  750
 
+// o que cada fase devolve para o main saber o que abrir depois
 #define VOLTAR_MENU  0
 #define PROXIMA_FASE 1
 #define FECHAR_JOGO  2
 
+// cada fase vale no maximo 30 + 10 da pergunta = 40, e sao 3 fases = 120
 #define PONTOS_MAXIMOS      120
-#define PONTOS_PARA_GANHAR  96
+#define PONTOS_PARA_GANHAR  96    // 80% de 120
 
 #define MAX_TENTATIVAS  7
 
+// medidas usadas no handebol e no basquete (no Allegro o eixo Y cresce para BAIXO)
 #define CHAO    630
 #define RICO_L  140
 #define RICO_A  210
 #define BOLA_T  42
 
+// fontes, imagens e som: criados em comum.c, carregados uma vez e usados por todas as fases
 extern ALLEGRO_FONT* fonte;
 extern ALLEGRO_FONT* fonteGrande;
 
@@ -55,12 +61,13 @@ extern ALLEGRO_BITMAP* fotoAna;
 extern ALLEGRO_BITMAP* fotoRico;
 
 extern int pontosTotal;
-extern int pontosPorFase[3];
+extern int pontosPorFase[3];  // pontos de cada fase neste jogo (0 handebol, 1 atletismo, 2 basquete)
 extern int recorde;
-extern int faseLiberada;
+extern int faseLiberada;  // ultima fase que o jogador pode abrir (1 handebol, 2 atletismo, 3 basquete)
 
 #define ARQUIVO_RECORDE "recorde.txt"
 
+// comum.c
 void carregar_recorde(void);
 bool atualizar_recorde(int pontos);
 bool clicou(ALLEGRO_EVENT evento);
@@ -86,6 +93,7 @@ int verificar_saida(ALLEGRO_EVENT evento);
 bool mover_rico(int tecla, int maxPassos, bool comBola, float* x, float* velY, int* direcao,
     bool* noChao, bool* jaMexeuNoAr, int* tempoAndando, int* passos, int* tempoDrible);
 
+// pergunta.c
 int fazer_pergunta(char* esporte, char* pergunta, char* opcoes[3], int correta,
     char* explicacao, int pontosFase, bool ultimaFase);
 

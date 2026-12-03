@@ -1,3 +1,5 @@
+// DuoFit - Fase de Atletismo (revezamento com barreiras)
+
 #include "duofit.h"
 
 #define REGRAS   1
@@ -5,6 +7,7 @@
 #define VITORIA  3
 #define DERROTA  4
 
+// pista: 40 pixels = 1 metro, entao 100 metros = 4000 pixels
 #define INICIO        150
 #define CHEGADA       4150
 #define FIM_DO_MUNDO  4500
@@ -12,6 +15,7 @@
 #define TROCA_FIM     2350
 #define TROCA_X       2150
 
+// velocidades em pixels por frame (60 frames por segundo)
 #define VEL_MAXIMA    8.5
 #define ACELERACAO    0.07
 #define FREIO         0.1
@@ -32,13 +36,14 @@ int jogar_atletismo(void) {
     int barreiras[6] = { 700, 1250, 1750, 2700, 3250, 3800 };
     bool derrubada[6];
 
+    // valores iniciais definidos ao apertar ENTER na tela de regras
     int estado = REGRAS;
     float posicao = INICIO;
     float velocidade = 0;
-    float camera = 0;
-    float altura = 0, velPulo = 0;
-    int atleta = 0;
-    int derrubadas = 0, frames = 0;
+    float camera = 0;             // quanto o cenario andou para a esquerda
+    float altura = 0, velPulo = 0;   // altura do pulo (0 = no chao) e velocidade do pulo
+    int atleta = 0;               // 0 = Ana, 1 = Rico
+    int derrubadas = 0, frames = 0;  // barreiras derrubadas e cronometro em frames (60 = 1 segundo)
     int tempoAviso = 0;
     int tempoChegada = 0;
     int quadro = 0;
@@ -107,6 +112,7 @@ int jogar_atletismo(void) {
                 float posicaoAntes = posicao;
                 posicao = posicao + velocidade;
 
+                // Ana espera no fim da zona se nao passou o bastao
                 if (atleta == 0 && posicao >= TROCA_FIM) {
                     posicao = TROCA_FIM;
                     velocidade = 0;
@@ -121,6 +127,7 @@ int jogar_atletismo(void) {
 
                 if (posicao > INICIO && !terminou) frames++;
 
+                // pulo: aqui a altura cresce para cima
                 if (altura > 0 || velPulo > 0) {
                     altura = altura + velPulo;
                     velPulo = velPulo - 0.45;
@@ -130,6 +137,7 @@ int jogar_atletismo(void) {
                     }
                 }
 
+                // testo o pedaco que andou nesse frame para nao "pular" a barreira
                 for (int i = 0; i < 6; i++) {
                     if (!derrubada[i] && posicaoAntes <= barreiras[i] + 22 &&
                         posicao >= barreiras[i] - 22 && altura < 85) {
@@ -197,6 +205,7 @@ int jogar_atletismo(void) {
                     al_draw_line(0, 530 + i * 40, LARGURA, 530 + i * 40, branco, 3);
                 }
 
+                // tudo que fica na pista e desenhado em (posicao - camera)
                 for (int m = 0; m <= 100; m = m + 10) {
                     float x = INICIO + m * 40 - camera;
                     al_draw_line(x, 535, x, 685, branco, 2);

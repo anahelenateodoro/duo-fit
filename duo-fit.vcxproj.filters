@@ -9,6 +9,16 @@
       <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
       <Extensions>h;hpp</Extensions>
     </Filter>
+    <Filter Include="Arquivos de Recurso">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico</Extensions>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="recursos.rc"><Filter>Arquivos de Recurso</Filter></ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="icone.ico"><Filter>Arquivos de Recurso</Filter></Image>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.c"><Filter>Arquivos de Origem</Filter></ClCompile>
