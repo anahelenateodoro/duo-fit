@@ -1,3 +1,5 @@
+// DuoFit - Fase de Basquete
+
 #include "duofit.h"
 
 #define REGRAS   1
@@ -29,7 +31,7 @@ int jogar_basquete(void) {
     int estado = REGRAS;
 
     float ricoX = 150, ricoY = CHAO - RICO_A, ricoVelY = 0;
-    int direcao = 1;
+    int direcao = 1;             // 1 = direita, -1 = esquerda
     int tempoAndando = 0;
     bool noChao = true;
     bool jaMexeuNoAr = false;
@@ -41,7 +43,7 @@ int jogar_basquete(void) {
     float forca = 0;
     float variacaoForca = 2;
     bool deTres = false;
-    bool voltando = false;
+    bool voltando = false;       // a bola ja quicou no chao e esta voltando para o Rico?
 
     int pontos = 0, arremessos = 0, cestas = 0;
     bool andada = false;
@@ -95,6 +97,7 @@ int jogar_basquete(void) {
                     bolaX = ricoX + (direcao == 1 ? 105 : -5);
                     bolaY = ricoY + (noChao ? 100 : 20);
 
+                    // sai a uns 67 graus (cos = 0.39, sen = 0.92); mais forca, mais longe
                     float velocidade = 14 + forca * 0.12;
                     bolaVelX = velocidade * 0.39 * direcao;
                     bolaVelY = -velocidade * 0.92;
@@ -140,11 +143,13 @@ int jogar_basquete(void) {
                 float meioX = bolaX + BOLA_T / 2;
                 float meioY = bolaY + BOLA_T / 2;
 
+                // bateu na tabela: volta mais devagar (pode entrar de tabela)
                 if (bolaVelX > 0 && bolaX + BOLA_T >= TABELA_X && meioY >= TABELA_Y1 && meioY <= TABELA_Y2) {
                     bolaX = TABELA_X - BOLA_T;
                     bolaVelX = -bolaVelX * 0.6;
                 }
 
+                // cesta: o meio da bola passa pela altura do aro DESCENDO e dentro do aro
                 if (bolaVelY > 0 && meioAntesY < ARO_Y && meioY >= ARO_Y &&
                     meioX >= ARO_X1 + 8 && meioX <= ARO_X2 - 8) {
                     resultado = deTres ? "CESTA DE 3!" : "CESTA DE 2!";
@@ -164,6 +169,7 @@ int jogar_basquete(void) {
 
             if (resultado != NULL) {
 
+                // enquanto a mensagem aparece, a bola quica no chao e volta para o Rico
                 bolaY = bolaY + bolaVelY;
                 bolaVelY = bolaVelY + 0.5;
                 if (bolaY + BOLA_T >= CHAO) {

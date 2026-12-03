@@ -1,13 +1,16 @@
+// DuoFit - funcoes usadas por todas as fases
+
 #include "duofit.h"
 
+// variaveis globais (declaradas com extern no duofit.h)
 ALLEGRO_FONT* fonte = NULL;
 ALLEGRO_FONT* fonteGrande = NULL;
 ALLEGRO_FONT* fonteGiz = NULL;
 ALLEGRO_FONT* fonteGizTitulo = NULL;
 ALLEGRO_FONT* fonteGizPequena = NULL;
 
-ALLEGRO_BITMAP* imagemAna = NULL;
-ALLEGRO_BITMAP* imagemRico = NULL;
+ALLEGRO_BITMAP* imagemAna = NULL;    // folha com todas as poses da Ana
+ALLEGRO_BITMAP* imagemRico = NULL;   // folha com todas as poses do Rico
 ALLEGRO_BITMAP* bola = NULL;
 ALLEGRO_BITMAP* anaParada = NULL;
 ALLEGRO_BITMAP* anaAndando = NULL;
@@ -19,7 +22,7 @@ ALLEGRO_BITMAP* ricoPulando = NULL;
 ALLEGRO_BITMAP* fotoAna = NULL;
 ALLEGRO_BITMAP* fotoRico = NULL;
 
-ALLEGRO_SAMPLE* somGol = NULL;
+ALLEGRO_SAMPLE* somGol = NULL;   // se ficar NULL o jogo roda sem som
 
 int pontosTotal = 0;
 int pontosPorFase[3] = { 0, 0, 0 };
@@ -42,6 +45,7 @@ ALLEGRO_FONT* abrir_fonte_giz(int tamanho, bool negrito) {
     return f;
 }
 
+// Carrega tudo do jogo. Devolve false se faltar alguma imagem.
 bool carregar_recursos(void) {
     fonte = abrir_fonte(24, false);
     fonteGrande = abrir_fonte(56, true);
@@ -49,6 +53,7 @@ bool carregar_recursos(void) {
     fonteGizTitulo = abrir_fonte_giz(60, true);
     fonteGizPequena = abrir_fonte_giz(20, false);
 
+    // sem copia das imagens na RAM: cada imagem ocupa metade da memoria
     al_set_new_bitmap_flags(ALLEGRO_VIDEO_BITMAP | ALLEGRO_NO_PRESERVE_TEXTURE);
 
     imagemAna = al_load_bitmap("assets/ana_sprites.png");
@@ -58,6 +63,7 @@ bool carregar_recursos(void) {
         return false;
     }
 
+    // recorta as poses da folha (sub_bitmap so aponta, nao copia); cada pose tem 200 x 300
     anaParada = al_create_sub_bitmap(imagemAna, 0, 0, 200, 300);
     anaAndando = al_create_sub_bitmap(imagemAna, 200, 0, 200, 300);
     anaCorrendo = al_create_sub_bitmap(imagemAna, 0, 300, 200, 300);
@@ -80,6 +86,7 @@ bool carregar_recursos(void) {
     return true;
 }
 
+// Libera tudo no fim: primeiro os recortes, depois as folhas.
 void liberar_recursos(void) {
     if (anaParada != NULL) al_destroy_bitmap(anaParada);
     if (anaAndando != NULL) al_destroy_bitmap(anaAndando);
@@ -91,6 +98,7 @@ void liberar_recursos(void) {
     if (imagemAna != NULL) al_destroy_bitmap(imagemAna);
     if (imagemRico != NULL) al_destroy_bitmap(imagemRico);
     if (bola != NULL) al_destroy_bitmap(bola);
+    // so destroi as fotos se vieram de arquivo (senao sao as poses, ja destruidas acima)
     if (fotoAna != NULL && fotoAna != anaParada) al_destroy_bitmap(fotoAna);
     if (fotoRico != NULL && fotoRico != ricoParado) al_destroy_bitmap(fotoRico);
     if (somGol != NULL) {
@@ -114,6 +122,7 @@ void desenhar(ALLEGRO_BITMAP* imagem, float x, float y, float largura, float alt
     al_draw_scaled_bitmap(imagem, 0, 0, larguraOriginal, alturaOriginal, x, y, largura, altura, flags);
 }
 
+// Toca o som de comemoracao (gol, cesta e chegada).
 void tocar_som_gol(void) {
     if (somGol != NULL) {
         al_stop_samples();
@@ -137,6 +146,7 @@ void carregar_recorde(void) {
     fclose(arquivo);
 }
 
+// Se os pontos passaram o recorde, guarda no arquivo. Devolve true quando e um recorde novo.
 bool atualizar_recorde(int pontos) {
     if (pontos <= recorde) return false;
     recorde = pontos;
@@ -155,6 +165,8 @@ bool clicou(ALLEGRO_EVENT evento) {
     return evento.type == ALLEGRO_EVENT_MOUSE_BUTTON_DOWN && evento.mouse.button == 1;
 }
 
+// Espera o proximo evento. Quando o mouse anda, chegam varios eventos seguidos:
+// fica so com o ultimo, para o menu e a pergunta nao desenharem a tela varias vezes a toa.
 void esperar_evento(ALLEGRO_EVENT_QUEUE* fila, ALLEGRO_EVENT* evento) {
     ALLEGRO_EVENT proximo;
     al_wait_for_event(fila, evento);
@@ -171,6 +183,7 @@ void clique_vira_enter(ALLEGRO_EVENT* evento) {
     }
 }
 
+// Pontos da fase: 30 menos perdaPorErro a cada erro, minimo 10.
 int calcular_pontos(int erros, int perdaPorErro) {
     int pontos = 30 - perdaPorErro * erros;
     if (pontos < 10) pontos = 10;
@@ -181,6 +194,7 @@ void desenhar_lousa(float x1, float y1, float x2, float y2) {
     al_draw_filled_rectangle(x1 - 28, y1 - 28, x2 + 28, y2 + 40, al_map_rgb(150, 100, 60));
     al_draw_filled_rectangle(x1, y1, x2, y2, al_map_rgb(38, 82, 64));
 
+    // po de giz: pontinhos espalhados, sempre nos mesmos lugares (a conta imita um sorteio)
     int largura = x2 - x1 - 4, altura = y2 - y1 - 4;
     for (int i = 0; i < 900; i++) {
         float x = x1 + (i * 7919) % largura;
@@ -243,6 +257,7 @@ void tela_regras(char* titulo, char* regras[5], char* meta, ALLEGRO_BITMAP* imag
         float y = 185 + i * 62;
         al_draw_circle(100, y + 20, 19, GIZ_BRANCO, 2);
         al_draw_textf(fonteGiz, GIZ_BRANCO, 100, y, ALLEGRO_ALIGN_CENTER, "%d", i + 1);
+        // o + 3 pula o "1. " do comeco do texto, porque o numero ja esta no circulo
         al_draw_text(fonteGiz, GIZ_BRANCO, 135, y, 0, regras[i] + 3);
     }
 
@@ -301,6 +316,7 @@ void desenhar_barra(float porcento) {
     al_draw_rectangle(30, 30, 230, 55, al_map_rgb(0, 0, 0), 2);
 }
 
+// Se acoes[i] for NULL, a tecla fica junto da proxima (ex.: [A][D] andar).
 void desenhar_legenda(int quantidade, char* teclas[], char* acoes[]) {
     float larguras[10];
     float total = 0;
@@ -331,6 +347,7 @@ void desenhar_legenda(int quantidade, char* teclas[], char* acoes[]) {
     }
 }
 
+// Pulo: a cada frame posicao += velocidade e velocidade += gravidade (vira uma parabola).
 void atualizar_pulo(float* y, float* velY, bool* noChao) {
     *y = *y + *velY;
     *velY = *velY + 0.8;
@@ -348,6 +365,7 @@ void desenhar_rico(float x, float y, int direcao, bool noChao, int tempoAndando)
     desenhar(imagem, x, y, RICO_L, RICO_A, direcao == -1 ? ALLEGRO_FLIP_HORIZONTAL : 0);
 }
 
+// Quicando: tempoDrible vai de 20 ate 0. De 20 a 11 a bola desce, de 10 a 0 a bola sobe.
 void desenhar_bola_na_mao(float x, float y, int direcao, bool noChao, int tempoDrible) {
     float maoX = x + (direcao == 1 ? 102 : -3);
     float maoY = y + (noChao ? 100 : 20);
@@ -359,6 +377,7 @@ void desenhar_bola_na_mao(float x, float y, int direcao, bool noChao, int tempoD
     desenhar(bola, maoX, maoY, BOLA_T, BOLA_T, 0);
 }
 
+// Devolve VOLTAR_MENU (ESC ou BACKSPACE), FECHAR_JOGO (X da janela) ou -1 (continua jogando).
 int verificar_saida(ALLEGRO_EVENT evento) {
     if (evento.type == ALLEGRO_EVENT_DISPLAY_CLOSE) return FECHAR_JOGO;
     if (evento.type == ALLEGRO_EVENT_KEY_DOWN &&
@@ -366,11 +385,13 @@ int verificar_saida(ALLEGRO_EVENT evento) {
     return -1;
 }
 
+// Devolve true se ele tentou dar mais passos do que pode com a bola na mao.
 bool mover_rico(int tecla, int maxPassos, bool comBola, float* x, float* velY, int* direcao,
     bool* noChao, bool* jaMexeuNoAr, int* tempoAndando, int* passos, int* tempoDrible) {
     if (tecla == ALLEGRO_KEY_A || tecla == ALLEGRO_KEY_D) {
         *direcao = (tecla == ALLEGRO_KEY_D) ? 1 : -1;
         if (!*noChao) {
+            // no ar: nao conta passo, mas so pode mexer 1 vez
             if (!*jaMexeuNoAr) {
                 *x = *x + 60 * *direcao;
                 *jaMexeuNoAr = true;
@@ -383,6 +404,7 @@ bool mover_rico(int tecla, int maxPassos, bool comBola, float* x, float* velY, i
             if (comBola) *passos = *passos + 1;
         }
     }
+    // W = pular (velocidade negativa = subir, porque o Y cresce para baixo)
     if (tecla == ALLEGRO_KEY_W && *noChao) {
         *velY = -16;
         *noChao = false;

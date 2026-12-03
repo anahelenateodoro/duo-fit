@@ -87,6 +87,13 @@
   <ItemGroup>
     <ClInclude Include="duofit.h" />
   </ItemGroup>
+  <!-- icone do executavel -->
+  <ItemGroup>
+    <ResourceCompile Include="recursos.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="icone.ico" />
+  </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
     <None Include="README.md" />

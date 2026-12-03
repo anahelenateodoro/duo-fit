@@ -1,3 +1,6 @@
+// DuoFit - menu principal
+// Devolve 0 para sair ou o numero da fase (1 handebol, 2 atletismo, 3 basquete).
+
 #include "duofit.h"
 
 int mostrar_menu(void) {
@@ -6,7 +9,7 @@ int mostrar_menu(void) {
 
     char* botoes[4] = { "HANDEBOL", "ATLETISMO", "BASQUETE", "SAIR" };
     int opcao = 0;
-    int escolha = -1;
+    int escolha = -1;   // -1 = ainda nao escolheu
 
     while (escolha == -1) {
 
@@ -35,6 +38,7 @@ int mostrar_menu(void) {
         }
 
         for (int i = 0; i < 4; i++) {
+            // a fase do botao i e i + 1 (o botao 3 e o SAIR, sempre liberado)
             bool bloqueado = (i < 3 && i + 1 > faseLiberada);
             float y = 262 + i * 80;
 
@@ -47,6 +51,7 @@ int mostrar_menu(void) {
                 al_draw_ellipse(600, y + 30, 165, 34, GIZ_AMARELO, 3);
                 al_draw_filled_triangle(385, y + 15, 385, y + 45, 412, y + 30, GIZ_AMARELO);
             }
+            // cadeado desenhado a giz
             if (bloqueado) {
                 al_draw_arc(755, y + 27, 9, ALLEGRO_PI, ALLEGRO_PI, cor, 3);
                 al_draw_filled_rectangle(742, y + 27, 768, y + 47, cor);
@@ -79,6 +84,7 @@ int mostrar_menu(void) {
             int tecla = evento.keyboard.keycode;
             if (tecla == ALLEGRO_KEY_ESCAPE) escolha = 0;
 
+            // W/S so andam pelos botoes liberados: 0 ate faseLiberada - 1, e o SAIR (3)
             if (tecla == ALLEGRO_KEY_W || tecla == ALLEGRO_KEY_UP) {
                 if (opcao == 3) opcao = faseLiberada - 1;
                 else if (opcao > 0) opcao--;

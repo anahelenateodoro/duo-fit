@@ -1,3 +1,6 @@
+// DuoFit - Projeto Integrador II - Ciencia da Computacao - Senac
+// Equipe: Nathali, Ana Helena e Gabriel
+
 #include "duofit.h"
 #include <stdlib.h>
 #include <time.h>
@@ -35,6 +38,12 @@ int main(int argc, char** argv) {
         subidas++;
     }
 
+    // icone carregado depois do ajuste de pasta
+    ALLEGRO_BITMAP* icone = al_load_bitmap("assets/icone.png");
+    if (icone != NULL) {
+        al_set_display_icon(janela, icone);
+    }
+
     if (!carregar_recursos()) {
         printf("Erro: nao achei as imagens. Coloque a pasta assets junto do projeto.\n");
         liberar_recursos();
@@ -44,6 +53,7 @@ int main(int argc, char** argv) {
 
     carregar_recorde();
 
+    // fase 0 = menu, 1 = handebol, 2 = atletismo, 3 = basquete
     int fase = 0;
     bool rodando = true;
 
@@ -69,6 +79,7 @@ int main(int argc, char** argv) {
     }
 
     liberar_recursos();
+    if (icone != NULL) al_destroy_bitmap(icone);
     al_destroy_display(janela);
     return 0;
 }

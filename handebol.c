@@ -1,3 +1,5 @@
+// DuoFit - Fase de Handebol
+
 #include "duofit.h"
 #include <stdlib.h>
 
@@ -29,10 +31,10 @@ int jogar_handebol(void) {
     int estado = REGRAS;
 
     float ricoX = 150, ricoY = CHAO - RICO_A, ricoVelY = 0;
-    int direcao = 1;
+    int direcao = 1;             // 1 = olhando para a direita, -1 = para a esquerda
     int tempoAndando = 0;
     bool noChao = true;
-    bool jaMexeuNoAr = false;
+    bool jaMexeuNoAr = false;    // no ar ele so pode mudar de lugar 1 vez
 
     bool comBola = true;
     int passos = 0;
@@ -43,12 +45,12 @@ int jogar_handebol(void) {
 
     float goleiroX = 960, goleiroY = CHAO - GOLEIRO_A;
     float goleiroVelX = -2;
-    float goleiroVelY = 0;
+    float goleiroVelY = 0;       // diferente de 0 = esta pulando
     bool goleiroDecidiu = false;
 
     int gols = 0, arremessos = 0;
-    int infracao = 0;
-    char* resultado = NULL;
+    int infracao = 0;            // 0 = nenhuma, 1 = mais de 3 passos, 2 = pisou na area
+    char* resultado = NULL;      // texto "GOOOL!" etc. NULL = sem mensagem
     int tempoResultado = 0;
     bool reiniciar = true;
 
@@ -155,6 +157,7 @@ int jogar_handebol(void) {
                     if (rand() % 2 == 1) goleiroVelY = -15;
                 }
 
+                // bateu na goleira? (uso uma caixa um pouco menor que a imagem)
                 if (colidiu(bolaX, bolaY, BOLA_T, BOLA_T, goleiroX + 25, goleiroY + 20, GOLEIRO_L - 50, GOLEIRO_A - 20)) {
                     resultado = "DEFESA DA GOLEIRA!";
                 }
@@ -223,6 +226,8 @@ int jogar_handebol(void) {
                 escrever(fonte, al_map_rgb(0, 0, 0), 20, texto);
                 desenhar_barra(forca);
 
+                // goleira: a imagem do pulo olha para a direita, entao espelho
+                // andando, ela fica espelhada quando vai para a esquerda
                 if (goleiroVelY != 0) desenhar(anaPulando, goleiroX, goleiroY, GOLEIRO_L, GOLEIRO_A, ALLEGRO_FLIP_HORIZONTAL);
                 else desenhar(anaAndando, goleiroX, goleiroY, GOLEIRO_L, GOLEIRO_A, goleiroVelX < 0 ? ALLEGRO_FLIP_HORIZONTAL : 0);
 
